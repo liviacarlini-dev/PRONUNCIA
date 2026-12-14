@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="sticker">
+  <title>Mappa Interattiva della Pronuncia Francese — Tableau de Prononciation</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Sticker style tokens */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --on-primary-container: #2e1a28;
+      --secondary: #7c52aa;
+      --on-secondary: #ffffff;
+      --tertiary: #0096cc;
+      --error: #c53030;
+      --on-error: #ffffff;
+
+      --data-1: #c2207f;
+      --data-2: #7c52aa;
+      --data-3: #0096cc;
+      --data-4: #d96a00;
+      --data-context: #c8b8d0;
+
+      --font-headline: 'DM Sans', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-label: 'DM Sans', sans-serif;
+
+      --rounded: 1rem;
+      --rounded-lg: 2rem;
+      --rounded-full: 9999px;
+
+      --shadow-pink: 0 4px 16px rgb(224 64 160 / 0.2);
+      --shadow-pink-deep: 0 10px 28px rgb(224 64 160 / 0.32);
+      --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.2);
+      --shadow-grape-deep: 0 10px 28px rgb(124 82 170 / 0.32);
+      --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.2);
+      --shadow-sky-deep: 0 10px 28px rgb(0 150 204 / 0.3);
+      --shadow-tangerine: 0 4px 16px rgb(217 106 0 / 0.2);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-4px);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* 2. User-requested lively & colorful backdrop + category surface tints */
+      --bg-wash-pink: rgb(240 128 192 / 0.28);
+      --bg-wash-sky: rgb(0 150 204 / 0.18);
+      --bg-wash-grape: rgb(124 82 170 / 0.18);
+      --bg-wash-tangerine: rgb(255 196 107 / 0.28);
+      --bg-dot-lilac: rgb(144 120 152 / 0.14);
+
+      --tint-pink: #fdeaf5;
+      --tint-grape: #f1eaf8;
+      --tint-sky: #e4f6fc;
+      --tint-tangerine: #fff1df;
+      --tint-mint: #e3f9ed;
+
+      /* 3. Shared design foundation tokens */
+      --positive: #157347;
+      --positive-container: #dcfce7;
+      --warning: #9a5b00;
+      --warning-container: #fef3c7;
+      --focus: var(--primary);
+
+      /* Narrative type scale */
+      --display-size: clamp(2.5rem, 1.4rem + 4.2vw, 4.5rem);
+      --headline-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.55vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.15rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; scroll-behavior: smooth; }
+    header { position: static !important; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      color: var(--on-surface);
+      background-color: var(--background);
+      background-image:
+        radial-gradient(circle at 10% 8%, var(--bg-wash-pink) 0%, transparent 38%),
+        radial-gradient(circle at 88% 12%, var(--bg-wash-sky) 0%, transparent 36%),
+        radial-gradient(circle at 15% 52%, var(--bg-wash-tangerine) 0%, transparent 34%),
+        radial-gradient(circle at 86% 62%, var(--bg-wash-grape) 0%, transparent 36%),
+        radial-gradient(circle at 48% 92%, var(--bg-wash-pink) 0%, transparent 40%),
+        radial-gradient(var(--bg-dot-lilac) 1.5px, transparent 1.5px);
+      background-size: auto, auto, auto, auto, auto, 24px 24px;
+      background-attachment: scroll;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    .display {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .display em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    h2 em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    p {
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      width: fit-content;
+    }
+    .kicker--grape {
+      background: var(--tint-grape);
+      color: var(--secondary);
+    }
+    .kicker--sky {
+      background: var(--tint-sky);
+      color: var(--on-surface);
+    }
+    .kicker--tangerine {
+      background: var(--tint-tangerine);
+      color: var(--on-surface);
+    }
+
+    .muted {
+      color: var(--on-surface-variant);
+    }
+
+    /* Hero panel */
+    .hero-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink-deep);
+      padding: var(--space-2xl) var(--space-xl);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      align-items: flex-start;
+    }
+
+    .hero-lede {
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+      max-width: 54ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-top: var(--space-xs);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .stat-tile {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .stat-tile--pink { background: var(--tint-pink); }
+    .stat-tile--sky { background: var(--tint-sky); }
+    .stat-tile--grape { background: var(--tint-grape); }
+    .stat-tile--tangerine { background: var(--tint-tangerine); }
+
+    .stat-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .stat-value {
+      font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+      font-weight: 900;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .stat-value--pink { color: var(--primary); }
+    .stat-value--grape { color: var(--secondary); }
+
+    .stat-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.35;
+    }
+
+    /* Buttons & Pills */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: none;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover { transform: var(--pop-scale); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .btn-primary:hover { box-shadow: var(--shadow-pink-deep); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+    .btn-secondary:hover { box-shadow: var(--shadow-grape-deep); }
+
+    .btn-soft {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-sky);
+    }
+    .btn-soft:hover {
+      background: var(--tint-pink);
+    }
+
+    .btn-quiet {
+      background: transparent;
+      color: var(--primary);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn-quiet:hover {
+      background: var(--tint-pink);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.9rem;
+    }
+
+    .audio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .audio-pill:hover {
+      transform: var(--pop-scale);
+      background: var(--tint-pink);
+      box-shadow: var(--shadow-pink);
+    }
+    .audio-pill:active { transform: scale(0.96); }
+    .audio-pill.is-speaking {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink-deep);
+    }
+
+    /* Quick Jump / Progress Bar */
+    .journey-strip {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-grape);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-pill:hover {
+      transform: var(--pop-scale);
+      background: var(--tint-pink);
+      color: var(--primary);
+    }
+
+    .progress-cluster {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      width: 150px;
+      height: 12px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary);
+      transition: width var(--dur-long) var(--ease-bounce);
+    }
+
+    .progress-text {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section Header */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-width: 72ch;
+    }
+
+    .section-sub {
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    /* Interactive Map Layout */
+    .map-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .map-canvas-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-sky);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .map-svg-wrap {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .map-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .map-route {
+      fill: none;
+      stroke: var(--outline);
+      stroke-width: 3.5;
+      stroke-dasharray: 8 8;
+      stroke-linecap: round;
+      opacity: 0.55;
+    }
+
+    .map-node {
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .map-node:hover, .map-node:focus-visible {
+      transform: scale(1.06);
+      outline: none;
+    }
+    .map-node-bg {
+      transition: stroke-width var(--dur-micro) var(--ease-out);
+    }
+    .map-node.is-active .map-node-ring {
+      stroke: var(--on-surface);
+      stroke-width: 4;
+      stroke-dasharray: 6 4;
+    }
+
+    .map-node-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 13px;
+      fill: var(--on-surface);
+    }
+    .map-node-sub {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+
+    .map-inspector-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .inspector-examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .inspector-note {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+
+    /* Card Grids & Sticker Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(285px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .card-wrapper { container-type: inline-size; }
+
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      height: 100%;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .card:nth-child(3n+2) { box-shadow: var(--shadow-sky); }
+    .card:nth-child(3n+3) { box-shadow: var(--shadow-grape); }
+
+    .card-interactive {
+      cursor: pointer;
+    }
+    .card-interactive:hover {
+      transform: var(--lift);
+    }
+
+    .rule-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .rule-token {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      background: var(--tint-pink);
+      color: var(--primary);
+    }
+    .rule-token--grape {
+      background: var(--tint-grape);
+      color: var(--secondary);
+    }
+    .rule-token--sky {
+      background: var(--tint-sky);
+      color: var(--on-surface);
+    }
+    .rule-token--tangerine {
+      background: var(--tint-tangerine);
+      color: var(--on-surface);
+    }
+
+    .sound-eq {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--on-surface);
+    }
+
+    .word-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .phonetic-reveal {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .phonetic-word-highlight {
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .articulation-tip {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Nasali Interactive Explorer */
+    .nasal-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .nasal-diagram-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-grape);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .nasal-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .chip-toggle:hover {
+      transform: var(--pop-scale);
+      background: var(--tint-grape);
+    }
+    .chip-toggle.is-active {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      border-color: var(--secondary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    /* Accenti sulla E Interactive Stage */
+    .segmented-track {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--surface-container-high);
+      padding: var(--space-xs);
+      border-radius: var(--rounded-full);
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      color: var(--on-surface);
+      transform: var(--pop-scale);
+    }
+    .seg-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .accent-stage {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-sky);
+      padding: var(--space-xl);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    .giant-letter-badge {
+      width: 132px;
+      height: 132px;
+      border-radius: var(--rounded-lg);
+      background: var(--tint-pink);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.5rem;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: var(--shadow-pink);
+    }
+
+    .time-machine-box {
+      background: var(--tint-sky);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+    }
+
+    .morph-word {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--on-surface);
+      letter-spacing: -0.02em;
+    }
+    .morph-drop {
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* DePoSiTo + X, Z Lab */
+    .deposito-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-tangerine);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .deposito-letters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .dep-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 60px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 900;
+      font-size: 1.4rem;
+      line-height: 1.1;
+    }
+    .dep-badge--silent {
+      background: var(--tint-tangerine);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-tangerine);
+    }
+    .dep-badge--vowel {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-size: 1rem;
+      min-width: 44px;
+    }
+    .dep-badge--extra {
+      background: var(--tint-pink);
+      color: var(--primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .dep-sub {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+
+    .analyzer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: flex-end;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 260px;
+    }
+
+    .input-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .pill-input {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 1rem;
+      font-weight: 600;
+      width: 100%;
+    }
+    .pill-input:focus {
+      border-color: var(--primary);
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      background: var(--surface-container-low);
+    }
+
+    .letter-stage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+      padding: var(--space-lg);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      min-height: 92px;
+    }
+
+    .char-tile {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--on-surface);
+      box-shadow: var(--shadow-sky);
+    }
+    .char-tile--silent {
+      background: var(--tint-tangerine);
+      color: var(--on-surface-variant);
+      text-decoration: line-through;
+      text-decoration-thickness: 3px;
+      box-shadow: var(--shadow-tangerine);
+    }
+    .char-tile--special {
+      background: var(--tint-pink);
+      color: var(--primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .char-tile-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+
+    /* Altri suoni comparison banner */
+    .c-bivio-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-grape);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .bivio-col {
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .bivio-col--pink { background: var(--tint-pink); }
+    .bivio-col--grape { background: var(--tint-grape); }
+    .bivio-col--sky { background: var(--tint-sky); }
+
+    /* Practical Reading Lab & Quiz */
+    .phrase-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .phrase-card:nth-child(even) { box-shadow: var(--shadow-grape); }
+
+    .phrase-tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .xray-word {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--on-surface);
+      font-size: inherit;
+      font-weight: inherit;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .xray-word:hover {
+      transform: var(--pop-scale);
+      background: var(--surface-container);
+    }
+    .xray-on .xray-word--vowel { background: var(--tint-pink); color: var(--primary); }
+    .xray-on .xray-word--nasal { background: var(--tint-grape); color: var(--secondary); }
+    .xray-on .xray-word--accent { background: var(--tint-sky); color: var(--on-surface); }
+    .xray-on .xray-word--silent { background: var(--tint-tangerine); color: var(--on-surface); }
+    .xray-on .xray-word--other { background: var(--tint-mint); color: var(--positive); }
+
+    .xray-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+    .legend-pill--vowel { background: var(--tint-pink); color: var(--primary); }
+    .legend-pill--nasal { background: var(--tint-grape); color: var(--secondary); }
+    .legend-pill--accent { background: var(--tint-sky); color: var(--on-surface); }
+    .legend-pill--silent { background: var(--tint-tangerine); color: var(--on-surface); }
+    .legend-pill--other { background: var(--tint-mint); color: var(--positive); }
+
+    /* Quiz Card */
+    .quiz-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink-deep);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .quiz-opt {
+      min-height: 52px;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover:not(:disabled) {
+      transform: var(--pop-scale);
+      background: var(--tint-pink);
+      border-color: var(--primary);
+    }
+    .quiz-opt.is-correct {
+      background: var(--positive-container);
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+    .quiz-opt.is-wrong {
+      background: var(--tint-pink);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .feedback-banner {
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .feedback-banner--ok {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .feedback-banner--warn {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+    .feedback-banner--info {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    /* Footer */
+    .source-footer {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-grape);
+      padding: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Container queries */
+    @container (min-width: 420px) {
+      .card-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-md);
+        align-items: center;
+      }
+    }
+    @container (max-width: 419px) {
+      .card-split {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-sm);
+      }
+    }
+
+    /* Scroll reveal */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity var(--dur-long) var(--ease-out),
+                  transform var(--dur-long) var(--ease-bounce);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-sm);
+        gap: var(--space-xl);
+      }
+      .hero-panel {
+        grid-template-columns: 1fr;
+        padding: var(--space-lg);
+      }
+      .map-stage {
+        grid-template-columns: 1fr;
+      }
+      .nasal-layout {
+        grid-template-columns: 1fr;
+      }
+      .accent-stage {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+      .c-bivio-card {
+        grid-template-columns: 1fr;
+      }
+      .analyzer-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO -->
+    <header class="hero-panel">
+      <div class="hero-copy">
+        <span class="kicker">
+          <i data-lucide="compass" width="16" height="16" aria-hidden="true"></i>
+          Guida visiva al Tableau de Prononciation
+        </span>
+        <h1 class="display">La mappa <em>vivace</em> della pronuncia francese</h1>
+        <p class="hero-lede">
+          Scopri come si leggono davvero le parole francesi senza paura: esplora le cinque tappe dai dittonghi ai suoni nasali, dagli accenti sulla E fino al trucco DePoSiTo + X, Z per riconoscere subito le consonanti mute.
+        </p>
+        <div class="hero-actions">
+          <a href="#mappa-interattiva" class="btn btn-primary">
+            <i data-lucide="map" width="18" height="18" aria-hidden="true"></i>
+            Esplora la mappa
+          </a>
+          <a href="#palestra-lettura" class="btn btn-secondary">
+            <i data-lucide="sparkles" width="18" height="18" aria-hidden="true"></i>
+            Esempi &amp; sfida finale
+          </a>
+          <button type="button" class="btn btn-soft" id="toggle-sound-btn" onclick="toggleAudioMode()">
+            <i data-lucide="volume-2" width="18" height="18" aria-hidden="true"></i>
+            <span id="toggle-sound-label">Audio attivo (fr-FR)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-stats" aria-label="Riepilogo delle regole della guida">
+        <div class="stat-tile stat-tile--pink">
+          <span class="stat-label">Vocali doppie</span>
+          <span class="stat-value stat-value--pink">6</span>
+          <span class="stat-caption">Combinazioni come AI, AU, OI, OU</span>
+        </div>
+        <div class="stat-tile stat-tile--grape">
+          <span class="stat-label">Suoni nasali</span>
+          <span class="stat-value stat-value--grape">5</span>
+          <span class="stat-caption">Coppie IN/IM, EN/EM, ON/OM, AN/AM, UN/UM</span>
+        </div>
+        <div class="stat-tile stat-tile--sky">
+          <span class="stat-label">Accenti sulla E</span>
+          <span class="stat-value">4</span>
+          <span class="stat-caption">É stretta, È e Ê aperte, E muta</span>
+        </div>
+        <div class="stat-tile stat-tile--tangerine">
+          <span class="stat-label">Consonanti mute</span>
+          <span class="stat-value">D·P·S·T+X·Z</span>
+          <span class="stat-caption">La regola DePoSiTo a fine parola</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- BARRA DI NAVIGAZIONE E PROGRESSO -->
+    <nav class="journey-strip" aria-label="Navigazione rapida tra le tappe">
+      <div class="nav-pills">
+        <a href="#vocali-doppie" class="nav-pill">1. Vocali</a>
+        <a href="#suoni-nasali" class="nav-pill">2. Nasali</a>
+        <a href="#accenti-e" class="nav-pill">3. Accenti E</a>
+        <a href="#regola-deposito" class="nav-pill">4. DePoSiTo</a>
+        <a href="#altri-suoni" class="nav-pill">5. Altri Suoni</a>
+        <a href="#palestra-lettura" class="nav-pill">6. Pratica</a>
+      </div>
+      <div class="progress-cluster">
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="journey-progressbar">
+          <div class="progress-fill" id="journey-progress-fill"></div>
+        </div>
+        <span class="progress-text" id="journey-progress-label">0 / 5 zone esplorate</span>
+      </div>
+    </nav>
+
+    <!-- MAPPA INTERATTIVA SVG -->
+    <section class="section-block" id="mappa-interattiva">
+      <div class="section-head">
+        <span class="kicker kicker--sky">Arcipelago dei suoni francesi</span>
+        <h2>Tocca un&apos;isola per vedere subito la <em>regola</em></h2>
+        <p class="section-sub">
+          Ogni isola raccoglie una famiglia di regole del Tableau de Prononciation. Clicca una tappa sulla mappa per aprire l&apos;anteprima interattiva e ascoltare gli esempi chiave.
+        </p>
+      </div>
+
+      <div class="map-stage">
+        <div class="map-canvas-card">
+          <div class="map-svg-wrap">
+            <svg class="map-svg" viewBox="0 0 640 380" role="img" aria-label="Mappa interattiva delle cinque zone della pronuncia francese">
+              <!-- Sfondo decorativo morbido dell'arcipelago -->
+              <circle cx="110" cy="80" r="65" fill="var(--tint-pink)" opacity="0.7" />
+              <circle cx="520" cy="95" r="72" fill="var(--tint-grape)" opacity="0.75" />
+              <circle cx="320" cy="195" r="85" fill="var(--tint-sky)" opacity="0.7" />
+              <circle cx="135" cy="300" r="68" fill="var(--tint-tangerine)" opacity="0.75" />
+              <circle cx="505" cy="290" r="70" fill="var(--tint-mint)" opacity="0.75" />
+
+              <!-- Rotte tratteggiate tra le isole -->
+              <path class="map-route" d="M 145 100 Q 230 140 295 170" />
+              <path class="map-route" d="M 355 170 Q 430 135 495 110" />
+              <path class="map-route" d="M 290 220 Q 210 265 160 285" />
+              <path class="map-route" d="M 350 220 Q 430 255 485 280" />
+              <path class="map-route" d="M 190 305 Q 320 345 450 300" />
+
+              <!-- Tappa 1: Vocali Doppie -->
+              <g class="map-node is-active" id="map-node-vocali" tabindex="0" role="button" aria-label="Zona 1: Vocale più vocale" onclick="selectMapZone('vocali')" onkeydown="handleMapKey(event, 'vocali')">
+                <rect class="map-node-ring" x="45" y="42" width="165" height="86" rx="28" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="3" />
+                <circle cx="80" cy="85" r="20" fill="var(--primary)" />
+                <text x="80" y="90" text-anchor="middle" fill="var(--on-primary)" font-weight="900" font-size="14">OI</text>
+                <text class="map-node-title" x="110" y="79">1. Vocali</text>
+                <text class="map-node-sub" x="110" y="99">AI · AU · OI · OU · U</text>
+              </g>
+
+              <!-- Tappa 2: Suoni Nasali -->
+              <g class="map-node" id="map-node-nasali" tabindex="0" role="button" aria-label="Zona 2: Suoni nasali" onclick="selectMapZone('nasali')" onkeydown="handleMapKey(event, 'nasali')">
+                <rect class="map-node-ring" x="425" y="46" width="175" height="86" rx="28" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="3" />
+                <circle cx="460" cy="89" r="20" fill="var(--secondary)" />
+                <text x="460" y="94" text-anchor="middle" fill="var(--on-secondary)" font-weight="900" font-size="13">ON</text>
+                <text class="map-node-title" x="490" y="83">2. Nasali</text>
+                <text class="map-node-sub" x="490" y="103">IN · EN · ON · AN · UN</text>
+              </g>
+
+              <!-- Tappa 3: Accenti sulla E (al centro) -->
+              <g class="map-node" id="map-node-accenti" tabindex="0" role="button" aria-label="Zona 3: Accenti sulla E" onclick="selectMapZone('accenti')" onkeydown="handleMapKey(event, 'accenti')">
+                <rect class="map-node-ring" x="232" y="146" width="176" height="88" rx="30" fill="var(--surface-container-low)" stroke="var(--tertiary)" stroke-width="3.5" />
+                <circle cx="268" cy="190" r="21" fill="var(--tertiary)" />
+                <text x="268" y="196" text-anchor="middle" fill="var(--on-primary)" font-weight="900" font-size="16">É</text>
+                <text class="map-node-title" x="299" y="184">3. Accenti E</text>
+                <text class="map-node-sub" x="299" y="204">É · È · Ê · E muta</text>
+              </g>
+
+              <!-- Tappa 4: Regola DePoSiTo -->
+              <g class="map-node" id="map-node-deposito" tabindex="0" role="button" aria-label="Zona 4: Regola DePoSiTo più X e Z" onclick="selectMapZone('deposito')" onkeydown="handleMapKey(event, 'deposito')">
+                <rect class="map-node-ring" x="48" y="252" width="182" height="88" rx="28" fill="var(--surface-container-low)" stroke="var(--data-4)" stroke-width="3" />
+                <circle cx="84" cy="296" r="20" fill="var(--data-4)" />
+                <text x="84" y="301" text-anchor="middle" fill="var(--on-primary)" font-weight="900" font-size="12">D·T</text>
+                <text class="map-node-title" x="114" y="290">4. DePoSiTo</text>
+                <text class="map-node-sub" x="114" y="310">D·P·S·T + X, Z mute</text>
+              </g>
+
+              <!-- Tappa 5: Altri Suoni -->
+              <g class="map-node" id="map-node-altri" tabindex="0" role="button" aria-label="Zona 5: Altri suoni speciali" onclick="selectMapZone('altri')" onkeydown="handleMapKey(event, 'altri')">
+                <rect class="map-node-ring" x="405" y="250" width="192" height="88" rx="28" fill="var(--surface-container-low)" stroke="var(--positive)" stroke-width="3" />
+                <circle cx="441" cy="294" r="20" fill="var(--positive)" />
+                <text x="441" y="299" text-anchor="middle" fill="var(--on-primary)" font-weight="900" font-size="13">CH</text>
+                <text class="map-node-title" x="471" y="288">5. Altri Suoni</text>
+                <text class="map-node-sub" x="471" y="308">C · Ç · QU · TION · LL</text>
+              </g>
+            </svg>
+          </div>
+          <p class="articulation-tip">
+            Suggerimento: puoi navigare le cinque isole anche con il tasto Tab e Invio. Ogni tappa cliccata aggiorna il tuo percorso.
+          </p>
+        </div>
+
+        <!-- Scheda Ispettore Adiacente -->
+        <aside class="map-inspector-card" aria-live="polite" id="map-inspector">
+          <div>
+            <span class="kicker" id="inspector-badge">Tappa 1 · Vocale + Vocale</span>
+            <h3 style="margin-top: var(--space-sm);" id="inspector-title">Quando due vocali si fondono</h3>
+            <p style="margin-top: var(--space-sm);" id="inspector-desc">
+              In francese due vocali vicine creano quasi sempre un unico suono nuovo: per esempio OI si legge ua (bonsoir) e AU/EAU diventa una O chiusa (beau).
+            </p>
+          </div>
+
+          <div>
+            <span class="stat-label" style="display:block; margin-bottom: var(--space-xs);">Clicca per ascoltare gli esempi chiave</span>
+            <div class="inspector-examples" id="inspector-examples"></div>
+          </div>
+
+          <div class="inspector-note" id="inspector-rule">
+            Regola lampo: AI = e · AU/EAU = o chiusa · OI = ua · OU = u · U = u stretta · EU = e chiusa.
+          </div>
+
+          <div style="display:flex; justify-content: space-between; align-items:center; gap: var(--space-sm); flex-wrap:wrap;">
+            <a href="#vocali-doppie" class="btn btn-primary btn-sm" id="inspector-jump">
+              <i data-lucide="arrow-down" width="16" height="16" aria-hidden="true"></i>
+              Vai alla sezione
+            </a>
+            <span class="stat-label" id="inspector-status">Esplorata</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SEZIONE 1: VOCALE + VOCALE -->
+    <section class="section-block" id="vocali-doppie">
+      <div class="section-head">
+        <span class="kicker">Tappa 1 · Vocale + Vocale</span>
+        <h2>Due vocali insieme fanno <em>un suono nuovo</em></h2>
+        <p class="section-sub">
+          Non leggere le vocali una alla volta come in italiano: in francese le coppie e i trigrammi vocalici si fondono. Tocca ogni parola per ascoltare la pronuncia e vedere dove si nasconde la regola.
+        </p>
+      </div>
+
+      <div class="card-grid" id="vocali-grid"></div>
+    </section>
+
+    <!-- SEZIONE 2: SUONI NASALI -->
+    <section class="section-block" id="suoni-nasali">
+      <div class="section-head">
+        <span class="kicker kicker--grape">Tappa 2 · Vocale + Consonante</span>
+        <h2>L&apos;aria sale al naso: i <em>5 gruppi</em> nasali</h2>
+        <p class="section-sub">
+          Quando una vocale è seguita da N o M nella stessa sillaba, la consonante non si appoggia sulla lingua ma colora la vocale di risonanza nasale. Confronta i cinque gruppi qui sotto.
+        </p>
+      </div>
+
+      <div class="nasal-layout">
+        <div class="nasal-diagram-card">
+          <h3>Simulatore del flusso nasale</h3>
+          <div class="nasal-pills" id="nasal-selector"></div>
+          <svg viewBox="0 0 340 210" role="img" aria-label="Schema visivo del passaggio dell'aria tra naso e bocca nei suoni nasali" style="width:100%; height:auto;">
+            <rect x="8" y="8" width="324" height="194" rx="20" fill="var(--surface-container)" />
+            <!-- Profilo stilizzato cavità orale e nasale -->
+            <path d="M 60 155 Q 110 150 140 120 Q 155 75 215 70 Q 260 70 280 95" fill="none" stroke="var(--secondary)" stroke-width="5" stroke-linecap="round" />
+            <path d="M 60 155 Q 120 158 175 152 Q 230 148 278 140" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" />
+            <circle cx="280" cy="95" r="10" fill="var(--secondary)" />
+            <circle cx="278" cy="140" r="8" fill="var(--primary)" />
+            <text x="195" y="55" font-size="12" font-weight="800" fill="var(--secondary)">Risonanza nasale</text>
+            <text x="195" y="176" font-size="12" font-weight="800" fill="var(--primary)">Bocca morbida, N/M non battuta</text>
+            <rect x="24" y="24" width="118" height="44" rx="14" fill="var(--surface-container-low)" />
+            <text x="83" y="51" text-anchor="middle" font-size="17" font-weight="900" fill="var(--secondary)" id="nasal-svg-token">IN / IM</text>
+          </svg>
+          <div class="phonetic-reveal" id="nasal-inspector-box">
+            <strong id="nasal-box-title">IN / IM = en / em (suono nasale)</strong>
+            <span id="nasal-box-tip">Si pronuncia come una «en» nasale morbida: pensa a «intéressant» e «important».</span>
+          </div>
+        </div>
+
+        <div class="card-grid" id="nasali-grid"></div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 3: ACCENTI SULLA E -->
+    <section class="section-block" id="accenti-e">
+      <div class="section-head">
+        <span class="kicker kicker--sky">Tappa 3 · Vocale Accentata</span>
+        <h2>Sulla E basta un <em>accento</em> per cambiare suono</h2>
+        <p class="section-sub">
+          In francese la lettera E ha quattro personalità diverse: tre dipendono dall&apos;accento (acuto, grave, circonflesso) e la quarta compare quando l&apos;accento manca del tutto.
+        </p>
+      </div>
+
+      <div class="segmented-track" role="tablist" aria-label="Selettore dei tipi di E">
+        <button type="button" class="seg-btn is-active" role="tab" aria-selected="true" onclick="selectAccentE('acuto', this)">É · Acuto</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" onclick="selectAccentE('grave', this)">È · Grave</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" onclick="selectAccentE('circonflesso', this)">Ê · Circonflesso</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" onclick="selectAccentE('muta', this)">E · Senza accento</button>
+      </div>
+
+      <div class="accent-stage" aria-live="polite" id="accent-stage">
+        <div class="giant-letter-badge" id="accent-big-letter">É</div>
+        <div style="display:flex; flex-direction:column; gap: var(--space-sm);">
+          <span class="kicker" id="accent-sound-tag">Suono: E stretta</span>
+          <h3 id="accent-title">Accento acuto (É) = E stretta</h3>
+          <p id="accent-desc">
+            Di solito si trova a fine sillaba e si legge chiusa e nitida, come in «pré-fé-rer».
+          </p>
+          <div class="word-chips" id="accent-examples"></div>
+          <div class="time-machine-box" id="accent-time-machine" style="display:none;">
+            <div>
+              <span class="stat-label">La macchina del tempo della Ê (S caduta)</span>
+              <div class="morph-word" id="morph-display">fe<span class="morph-drop">s</span>te → fête · fene<span class="morph-drop">s</span>tre → fenêtre</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="morph-toggle-btn" onclick="toggleSMorph()">
+              <i data-lucide="history" width="16" height="16" aria-hidden="true"></i>
+              <span id="morph-btn-label">Mostra evoluzione storica</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 4: REGOLA DEPOSITO + X, Z -->
+    <section class="section-block" id="regola-deposito">
+      <div class="section-head">
+        <span class="kicker kicker--tangerine">Tappa 4 · Consonanti mute a fine parola</span>
+        <h2>Il trucco <em>DePoSiTo</em> + X, Z per non leggere troppo</h2>
+        <p class="section-sub">
+          Quando arrivi in fondo a una parola francese, ricordati la parola italiana «DePoSiTo»: le sue consonanti D, P, S, T insieme a X e Z di norma restano silenziose.
+        </p>
+      </div>
+
+      <div class="deposito-panel">
+        <div class="deposito-letters" aria-label="Lettere della regola mnemonica DePoSiTo più X e Z">
+          <div class="dep-badge dep-badge--silent">D<span class="dep-sub">muta</span></div>
+          <div class="dep-badge dep-badge--vowel">e</div>
+          <div class="dep-badge dep-badge--silent">P<span class="dep-sub">muta</span></div>
+          <div class="dep-badge dep-badge--vowel">o</div>
+          <div class="dep-badge dep-badge--silent">S<span class="dep-sub">muta</span></div>
+          <div class="dep-badge dep-badge--vowel">i</div>
+          <div class="dep-badge dep-badge--silent">T<span class="dep-sub">muta</span></div>
+          <div class="dep-badge dep-badge--vowel">o</div>
+          <span style="font-weight:900; font-size:1.3rem; color:var(--on-surface-variant);">+</span>
+          <div class="dep-badge dep-badge--extra">X<span class="dep-sub">muta</span></div>
+          <div class="dep-badge dep-badge--extra">Z<span class="dep-sub">muta</span></div>
+        </div>
+
+        <div class="word-chips" aria-label="Parole di esempio per l'analizzatore DePoSiTo">
+          <button type="button" class="chip-toggle is-active" onclick="analyzeWord('intéressant', this)">intéressant</button>
+          <button type="button" class="chip-toggle" onclick="analyzeWord('enfant', this)">enfant</button>
+          <button type="button" class="chip-toggle" onclick="analyzeWord('deux', this)">deux</button>
+          <button type="button" class="chip-toggle" onclick="analyzeWord('comment', this)">comment</button>
+          <button type="button" class="chip-toggle" onclick="analyzeWord('français', this)">français</button>
+          <button type="button" class="chip-toggle" onclick="analyzeWord('beaucoup', this)">beaucoup</button>
+          <button type="button" class="chip-toggle" onclick="analyzeWord('pied', this)">pied</button>
+          <button type="button" class="chip-toggle" onclick="analyzeWord('nez', this)">nez</button>
+        </div>
+
+        <div class="analyzer-controls">
+          <div class="input-group">
+            <label for="custom-word-input" class="input-label">Oppure scrivi una parola francese</label>
+            <input type="text" id="custom-word-input" class="pill-input" value="intéressant" maxlength="28" oninput="analyzeCustomWord(this.value)">
+          </div>
+          <button type="button" class="btn btn-primary" onclick="speakAnalyzedWord()">
+            <i data-lucide="volume-2" width="18" height="18" aria-hidden="true"></i>
+            Ascolta parola
+          </button>
+        </div>
+
+        <div class="letter-stage" id="deposito-letter-stage" aria-live="polite"></div>
+
+        <div class="feedback-banner feedback-banner--info" id="deposito-explanation">
+          La «t» finale fa parte di DePoSiTo (D-P-S-T) e non si pronuncia: si legge «anteresàn».
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 5: ALTRI SUONI -->
+    <section class="section-block" id="altri-suoni">
+      <div class="section-head">
+        <span class="kicker">Tappa 5 · Altri Suoni</span>
+        <h2>Le lettere <em>camaleonte</em> e i gruppi fissi</h2>
+        <p class="section-sub">
+          Dal bivio della lettera C davanti alle vocali dolci o dure, fino a CH, QU, GU, -TION e al suono morbido LL: filtra i nove suoni speciali del Tableau.
+        </p>
+      </div>
+
+      <!-- Mini schema visivo Bivio della C -->
+      <div class="c-bivio-card" aria-label="Schema del doppio suono della lettera C e della cediglia Ç">
+        <div class="bivio-col bivio-col--pink">
+          <span class="stat-label">Vocali dolci (e, i)</span>
+          <strong>C + e / i = S</strong>
+          <span class="articulation-tip">Suona dolce come una «s»: ceci, ciel, célibataire.</span>
+        </div>
+        <div class="bivio-col bivio-col--grape">
+          <span class="stat-label">Vocali dure (a, o, u)</span>
+          <strong>C + a / o / u = K</strong>
+          <span class="articulation-tip">Suona dura come una «k»: cathédral, copier, curiosité.</span>
+        </div>
+        <div class="bivio-col bivio-col--sky">
+          <span class="stat-label">La cediglia salvavita</span>
+          <strong>Ç = S (sempre dolce)</strong>
+          <span class="articulation-tip">Rende dolce la C davanti ad A/O/U: comment ça va ?</span>
+        </div>
+      </div>
+
+      <div class="nasal-pills" role="group" aria-label="Filtra gli altri suoni per categoria">
+        <button type="button" class="chip-toggle is-active" onclick="filterAltriSuoni('tutti', this)">Tutti (9)</button>
+        <button type="button" class="chip-toggle" onclick="filterAltriSuoni('c', this)">C &amp; Ç</button>
+        <button type="button" class="chip-toggle" onclick="filterAltriSuoni('gruppi', this)">CH · QU · GU · -TION</button>
+        <button type="button" class="chip-toggle" onclick="filterAltriSuoni('semivocali', this)">Y &amp; LL</button>
+      </div>
+
+      <div class="card-grid" id="altri-suoni-grid"></div>
+    </section>
+
+    <!-- SEZIONE 6: PALESTRA DI LETTURA & SFIDA -->
+    <section class="section-block" id="palestra-lettura">
+      <div class="section-head">
+        <span class="kicker kicker--grape">Tappa 6 · Esempi pratici &amp; sfida</span>
+        <h2>Metti insieme le regole con i <em>Raggi-X</em> fonetici</h2>
+        <p class="section-sub">
+          Attiva i Raggi-X per colorare ogni fenomeno dentro le frasi reali e clicca su qualsiasi parola per scoprire quali regole del Tableau entrano in gioco.
+        </p>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap: var(--space-md);">
+        <button type="button" class="btn btn-secondary" id="xray-toggle-btn" onclick="toggleXrayMode()">
+          <i data-lucide="scan-eye" width="18" height="18" aria-hidden="true"></i>
+          <span id="xray-toggle-label">Raggi-X fonetici: attivi</span>
+        </button>
+
+        <div class="xray-legend" aria-label="Legenda colori Raggi-X">
+          <span class="legend-pill legend-pill--vowel">Vocali doppie</span>
+          <span class="legend-pill legend-pill--nasal">Suoni nasali</span>
+          <span class="legend-pill legend-pill--accent">Accenti sulla E</span>
+          <span class="legend-pill legend-pill--silent">Muta DePoSiTo</span>
+          <span class="legend-pill legend-pill--other">Altri suoni</span>
+        </div>
+      </div>
+
+      <div class="card-grid xray-on" id="phrases-grid"></div>
+
+      <div class="feedback-banner feedback-banner--info" id="phrase-inspector" aria-live="polite">
+        Clicca una parola colorata in una frase sopra per leggerne la scomposizione esatta e ascoltarla.
+      </div>
+
+      <!-- MINI QUIZ -->
+      <div class="quiz-card" id="quiz-container">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap: var(--space-md);">
+          <div>
+            <span class="kicker">Sfida lampo · 6 domande</span>
+            <h3 style="margin-top: var(--space-xs);">Indovina come si pronuncia</h3>
+          </div>
+          <div style="display:flex; align-items:center; gap: var(--space-md);">
+            <span class="stat-label" id="quiz-score-badge">Punteggio: 0 / 6</span>
+            <button type="button" class="btn btn-quiet btn-sm" id="quiz-reset-btn" onclick="resetQuiz(this)">Ricomincia</button>
+          </div>
+        </div>
+
+        <div id="quiz-body" style="display:flex; flex-direction:column; gap: var(--space-md);"></div>
+      </div>
+    </section>
+
+    <!-- FOOTER FONTI -->
+    <footer class="source-footer">
+      <div>
+        <strong>Fonte dei contenuti:</strong> tutte le regole fonetiche, i gruppi vocalici, i suoni nasali, gli accenti della E, la regola mnemonica DePoSiTo + X/Z e gli esempi di base derivano dal documento «TABLEAU DE PRONONCIATION».
+      </div>
+      <div>
+        Sintesi vocale tramite Web Speech API del browser (fr-FR) con lettura fonetica italiana integrata.
+      </div>
+    </footer>
+
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // --- DATI DAL TABLEAU DE PRONONCIATION ---
+    const MAP_ZONES = {
+      vocali: {
+        badge: `Tappa 1 · Vocale + Vocale`,
+        title: `Quando due vocali si fondono`,
+        desc: `In francese le coppie e i trigrammi vocalici si pronunciano come un unico suono. OI diventa ua, AU ed EAU diventano o chiusa, OU diventa u.`,
+        examples: [
+          { word: `semaine`, read: `semèn` },
+          { word: `au revoir`, read: `o revuàr` },
+          { word: `bonsoir`, read: `bonsuàr` },
+          { word: `bonjour`, read: `bonjùr` }
+        ],
+        rule: `AI = e (leggermente aperta) · AU/EAU = o chiusa · OI = ua · OU = u · U = u stretta · EU = e chiusa.`,
+        anchor: `#vocali-doppie`
+      },
+      nasali: {
+        badge: `Tappa 2 · Vocale + Consonante`,
+        title: `Cinque risonanze nasali`,
+        desc: `IN/IM, EN/EM, ON/OM, AN/AM e UN/UM spostano la vibrazione verso il naso senza far battere la N o la M sulla lingua.`,
+        examples: [
+          { word: `intéressant`, read: `anteresàn` },
+          { word: `enfant`, read: `anfàn` },
+          { word: `bonbon`, read: `bonbòn` },
+          { word: `parfum`, read: `parfèn` }
+        ],
+        rule: `IN/IM = en/em · EN/EM = an/am · ON/OM = on/om · AN/AM = an/am · UN/UM = suono nasale aperto.`,
+        anchor: `#suoni-nasali`
+      },
+      accenti: {
+        badge: `Tappa 3 · Vocale Accentata`,
+        title: `Tre accenti sulla E (più la E muta)`,
+        desc: `É è stretta a fine sillaba (pré-fé-rer), È e Ê sono aperte, mentre la E senza accento resta muta o chiusissima.`,
+        examples: [
+          { word: `préférer`, read: `preferé` },
+          { word: `père`, read: `pèr` },
+          { word: `fête`, read: `fèt` },
+          { word: `fenêtre`, read: `fenètr` }
+        ],
+        rule: `Ê circonflessa spesso ricorda una vecchia S caduta nel tempo: feste → fête, fenestre → fenêtre.`,
+        anchor: `#accenti-e`
+      },
+      deposito: {
+        badge: `Tappa 4 · Fine parola`,
+        title: `La regola DePoSiTo + X, Z`,
+        desc: `Alla fine delle parole francesi, le consonanti D, P, S, T insieme a X e Z di norma non si pronunciano.`,
+        examples: [
+          { word: `deux`, read: `dö (X muta)` },
+          { word: `important`, read: `anportàn (T muta)` },
+          { word: `français`, read: `fransè (S muta)` },
+          { word: `nez`, read: `né (Z muta)` }
+        ],
+        rule: `Ricorda: D · P · S · T (DePoSiTo) + X · Z restano mute in fondo alla parola.`,
+        anchor: `#regola-deposito`
+      },
+      altri: {
+        badge: `Tappa 5 · Altri Suoni`,
+        title: `Lettere camaleonte e gruppi speciali`,
+        desc: `Cambia la C in base alla vocale che segue (e/i dolce, a/o/u dura, oppure Ç sempre dolce), e impara CH, QU, GU, -TION e LL.`,
+        examples: [
+          { word: `voyage`, read: `vuaiàg` },
+          { word: `comment ça va ?`, read: `comàn sa va` },
+          { word: `chercher`, read: `scerscé` },
+          { word: `bouteille`, read: `butègl` }
+        ],
+        rule: `Y → ii · C+e/i = s · C+a/o/u = k · Ç = s · CH = sc · QU = k · GU = g · -TION = -sion · LL = gl.`,
+        anchor: `#altri-suoni`
+      }
+    };
+
+    const VOCALI_RULES = [
+      {
+        token: `AI`,
+        eq: `= e (leggermente aperta)`,
+        words: [`semaine`],
+        breakdown: `se-m[AI→e]-ne → «semèn»`,
+        tip: `Non leggere «a-i»: unisci le due lettere in una E morbida e aperta, e la E finale resta muta.`,
+        colorClass: ``
+      },
+      {
+        token: `AU / EAU`,
+        eq: `= o chiusa`,
+        words: [`au revoir`, `eau`, `beau`],
+        breakdown: `[AU→o] re-v[OI→ua]-r · [EAU→o] · b[EAU→o]`,
+        tip: `Che siano due lettere (AU) o tre (EAU), il risultato è sempre una O chiusa e rotonda.`,
+        colorClass: `rule-token--sky`
+      },
+      {
+        token: `OI`,
+        eq: `= ua`,
+        words: [`bonsoir`],
+        breakdown: `b[ON→on]-s[OI→ua]-r → «bonsuàr»`,
+        tip: `Classica trappola per chi parte dall'italiano: OI si legge «ua», mai «oi».`,
+        colorClass: `rule-token--grape`
+      },
+      {
+        token: `OU`,
+        eq: `= u`,
+        words: [`bonjour`],
+        breakdown: `b[ON→on]-j[OU→u]-r → «bonjùr»`,
+        tip: `OU corrisponde alla nostra U italiana piena e naturale.`,
+        colorClass: ``
+      },
+      {
+        token: `U`,
+        eq: `= u stretta`,
+        words: [`tu`],
+        breakdown: `t[U→u stretta] → «tü»`,
+        tip: `Posiziona le labbra come per dire «u», ma prova a pronunciare una «i».`,
+        colorClass: `rule-token--sky`
+      },
+      {
+        token: `EU`,
+        eq: `= e chiusa`,
+        words: [`jeudi`, `deux`],
+        breakdown: `j[EU→e chiusa]-di · d[EU→e chiusa]-x (X muta)`,
+        tip: `Arrotonda leggermente le labbra dicendo «e»: in «deux» la X finale non suona per la regola DePoSiTo + X, Z.`,
+        colorClass: `rule-token--grape`
+      }
+    ];
+
+    const NASALI_RULES = [
+      {
+        id: `in`,
+        token: `IN / IM`,
+        eq: `= en / em (nasale)`,
+        words: [`intéressant`, `important`],
+        breakdown: `[IN→en nasale]-té-res-s[AN→an nasale]t · [IM→em nasale]-por-t[AN→an nasale]t`,
+        tip: `Suona come una «en» nasale: attenzione alle T finali mute!`
+      },
+      {
+        id: `en`,
+        token: `EN / EM`,
+        eq: `= an / am (nasale)`,
+        words: [`enfant`, `emporter`],
+        breakdown: `[EN→an nasale]-f[AN→an nasale]t · [EM→am nasale]-por-ter`,
+        tip: `Anche se vedi una E, davanti a N o M nella stessa sillaba il suono si apre verso «an/am» nasale.`
+      },
+      {
+        id: `on`,
+        token: `ON / OM`,
+        eq: `= on / om (nasale)`,
+        words: [`bonbon`, `compter`],
+        breakdown: `b[ON→on]-b[ON→on] · c[OM→om]-p-ter`,
+        tip: `Labbra arrotondate e risonanza nasale piena: in «bonbon» (maschile) la sillaba si ripete uguale.`
+      },
+      {
+        id: `an`,
+        token: `AN / AM`,
+        eq: `= an / am (nasale)`,
+        words: [`maman`, `chambre`],
+        breakdown: `ma-m[AN→an nasale] · [CH→sc][AM→am nasale]-bre`,
+        tip: `Suono gemello di EN/EM: in «chambre» si combina con CH = sc e con la E finale muta.`
+      },
+      {
+        id: `un`,
+        token: `UN / UM`,
+        eq: `= suono nasale`,
+        words: [`un`, `parfum`],
+        breakdown: `[UN→nasale] · par-f[UM→nasale]`,
+        tip: `Suono nasale breve e morbido che chiude la sillaba senza far sentire N o M.`
+      }
+    ];
+
+    const ACCENTI_DATA = {
+      acuto: {
+        letter: `É`,
+        tag: `Suono: E stretta`,
+        title: `Accento acuto (É) = E stretta`,
+        desc: `L'accento sale verso destra e chiude la vocale: di solito si trova esattamente a fine sillaba, come in «pré-fé-rer».`,
+        examples: [
+          { word: `préférer`, read: `pré-fé-rer → «preferé»` },
+          { word: `célibataire`, read: `cé-li-ba-taire → «selibatèr»` }
+        ],
+        showMorph: false
+      },
+      grave: {
+        letter: `È`,
+        tag: `Suono: E aperta`,
+        title: `Accento grave (È) = E aperta`,
+        desc: `L'accento scende verso destra e apre la voce, proprio come una E aperta italiana. Nota che la E finale non accentata di queste parole resta muta.`,
+        examples: [
+          { word: `père`, read: `«pèr»` },
+          { word: `mère`, read: `«mèr»` },
+          { word: `frère`, read: `«frèr»` }
+        ],
+        showMorph: false
+      },
+      circonflesso: {
+        letter: `Ê`,
+        tag: `Suono: E aperta + traccia storica`,
+        title: `Accento circonflesso (Ê) = E aperta`,
+        desc: `Suona aperta come la È, ma racconta una storia: di solito sostituisce una S caduta con l'evolversi della lingua (feste → fête, fenestre → fenêtre).`,
+        examples: [
+          { word: `fête`, read: `«fèt» (da feste)` },
+          { word: `fenêtre`, read: `«fenètr» (da fenestre)` }
+        ],
+        showMorph: true
+      },
+      muta: {
+        letter: `E`,
+        tag: `Senza accento: E muta`,
+        title: `Se non è accentata, la E è muta ("e" chiusa)`,
+        desc: `In fine parola o in sillaba debole senza accento, la E praticamente scompare («père» si legge «pèr», «semaine» si legge «semèn»).`,
+        examples: [
+          { word: `semaine`, read: `«semèn» (E finale muta)` },
+          { word: `chambre`, read: `«sciàmbr» (E finale muta)` },
+          { word: `bague`, read: `«bag» (E finale muta)` }
+        ],
+        showMorph: false
+      }
+    };
+
+    const DEPOSITO_PRESETS = {
+      intéressant: { read: `anteresàn`, note: `La «t» finale fa parte di DePoSiTo (D-P-S-T) e non si pronuncia; «in» ed «an» sono nasali.` },
+      enfant: { read: `anfàn`, note: `La «t» finale è muta per la regola DePoSiTo; EN e AN diventano suoni nasali «an».` },
+      deux: { read: `dö`, note: `La «x» finale fa parte del gruppo + X, Z ed è muta; EU si legge e chiusa.` },
+      comment: { read: `comàn`, note: `La «t» finale (DePoSiTo) resta silenziosa; EN si legge «an» nasale.` },
+      français: { read: `fransè`, note: `La «s» finale (DePoSiTo) è muta; Ç suona «s» e AI diventa «e» aperta.` },
+      beaucoup: { read: `bocù`, note: `La «p» finale (DePoSiTo) non si pronuncia; EAU fa «o» chiusa e OU fa «u».` },
+      pied: { read: `pié`, note: `La «d» finale (DePoSiTo) non si sente: si pronuncia solo «pié».` },
+      nez: { read: `né`, note: `La «z» finale fa parte del gruppo + X, Z ed è muta.` }
+    };
+
+    const ALTRI_SUONI = [
+      {
+        cat: `semivocali`,
+        token: `Y → ii`,
+        eq: `doppia i tra vocali`,
+        words: [`envoyer`, `voyage`],
+        breakdown: `en-voi-ier · voi-ia-ge`,
+        tip: `La Y si divide in due «i»: una chiude il dittongo prima (oi = ua) e l'altra apre la sillaba seguente.`
+      },
+      {
+        cat: `c`,
+        token: `C + e/i = s`,
+        eq: `vocali dolci`,
+        words: [`ceci`, `ciel`, `célibataire`],
+        breakdown: `se-sì · sièl · se-li-ba-tèr`,
+        tip: `Davanti a E o I, la lettera C suona sempre dolce come una «s».`
+      },
+      {
+        cat: `c`,
+        token: `C + a/o/u = k`,
+        eq: `vocali dure`,
+        words: [`cathédral`, `copier`, `curiosité`],
+        breakdown: `ka-te-dràl · ko-pié · kü-rio-zi-té`,
+        tip: `Davanti a A, O oppure U, la C diventa dura come la «k» (o la nostra «c» di casa).`
+      },
+      {
+        cat: `c`,
+        token: `Ç = s`,
+        eq: `cediglia dolce`,
+        words: [`comment ça va ?`],
+        breakdown: `co-màn sa va`,
+        tip: `Il trattino sotto la C (cediglia) annulla la regola dura davanti ad A/O/U e mantiene il suono «s» dolce.`
+      },
+      {
+        cat: `gruppi`,
+        token: `CH = sc`,
+        eq: `suono dolce di «scena»`,
+        words: [`chercher`],
+        breakdown: `scer-scé`,
+        tip: `In francese CH non suona duro come «k» ma sempre dolce come «sc» in «scena».`
+      },
+      {
+        cat: `gruppi`,
+        token: `QU = k`,
+        eq: `la U non si legge`,
+        words: [`qui`, `question`, `quantité`],
+        breakdown: `ki · kes-tiòn · kan-ti-té`,
+        tip: `Il gruppo QU vale semplicemente «k»: la U aiuta solo a mantenere duro il suono.`
+      },
+      {
+        cat: `gruppi`,
+        token: `GU = g`,
+        eq: `suono duro di «gatto»`,
+        words: [`bague`],
+        breakdown: `bag (E finale muta)`,
+        tip: `Proprio come in italiano davanti a E o I, GU si pronuncia «g» dura e la U resta silenziosa.`
+      },
+      {
+        cat: `gruppi`,
+        token: `-TION = -sion`,
+        eq: `la T suona S`,
+        words: [`nation`],
+        breakdown: `na-siòn`,
+        tip: `Nel suffisso finale -TION la T cambia pelle e diventa «s» seguita da «ion» nasale.`
+      },
+      {
+        cat: `semivocali`,
+        token: `LL = gl`,
+        eq: `suono unico nella sillaba`,
+        words: [`bouteille`, `s'habiller`],
+        breakdown: `bu-tè-gl · sa-bi-glé`,
+        tip: `Quando fa parte di una sola sillaba dopo «i», LL forma un suono unico morbido vicino a «gl».`
+      }
+    ];
+
+    const PRACTICAL_PHRASES = [
+      {
+        full: `Bonjour, comment ça va ?`,
+        translation: `Buongiorno, come va?`,
+        tokens: [
+          { text: `Bonjour,`, type: `vowel`, detail: `ON nasale + OU = «u» → «bonjùr»` },
+          { text: `comment`, type: `silent`, detail: `OM nasale + EN nasale + T finale muta (DePoSiTo) → «comàn»` },
+          { text: `ça`, type: `other`, detail: `Ç con cediglia = «s» dolce → «sa»` },
+          { text: `va ?`, type: `accent`, detail: `Lettura diretta → «va»` }
+        ]
+      },
+      {
+        full: `C'est très intéressant et important.`,
+        translation: `È molto interessante e importante.`,
+        tokens: [
+          { text: `C'est`, type: `other`, detail: `C+e = «s», ST finali mute (DePoSiTo) → «sè»` },
+          { text: `très`, type: `accent`, detail: `È aperta + S finale muta (DePoSiTo) → «trè»` },
+          { text: `intéressant`, type: `nasal`, detail: `IN nasale («en») + AN nasale + T finale muta → «anteresàn»` },
+          { text: `et`, type: `silent`, detail: `T finale muta (DePoSiTo) → «é»` },
+          { text: `important.`, type: `nasal`, detail: `IM nasale («em») + AN nasale + T finale muta → «anportàn»` }
+        ]
+      },
+      {
+        full: `Voyage en deux semaines.`,
+        translation: `Viaggio tra due settimane.`,
+        tokens: [
+          { text: `Voyage`, type: `other`, detail: `Y → ii (voi-ia-ge) + E finale muta → «vuaiàg»` },
+          { text: `en`, type: `nasal`, detail: `EN nasale = «an»` },
+          { text: `deux`, type: `vowel`, detail: `EU = «e» chiusa + X finale muta (DePoSiTo + X, Z) → «dö»` },
+          { text: `semaines.`, type: `vowel`, detail: `AI = «e» aperta + E/S finali mute → «semèn»` }
+        ]
+      },
+      {
+        full: `La fête de ma mère et de mon frère.`,
+        translation: `La festa di mia madre e di mio fratello.`,
+        tokens: [
+          { text: `La`, type: `accent`, detail: `Lettura diretta → «la»` },
+          { text: `fête`, type: `accent`, detail: `Ê aperta (da «feste») + E finale muta → «fèt»` },
+          { text: `de`, type: `accent`, detail: `E senza accento = «e» chiusa leggera` },
+          { text: `ma`, type: `accent`, detail: `Lettura diretta → «ma»` },
+          { text: `mère`, type: `accent`, detail: `È aperta + E finale muta → «mèr»` },
+          { text: `et`, type: `silent`, detail: `T finale muta (DePoSiTo) → «é»` },
+          { text: `de`, type: `accent`, detail: `E senza accento chiusa` },
+          { text: `mon`, type: `nasal`, detail: `ON nasale → «mon»` },
+          { text: `frère.`, type: `accent`, detail: `È aperta + E finale muta → «frèr»` }
+        ]
+      },
+      {
+        full: `Un bonbon et un parfum pour maman.`,
+        translation: `Una caramella e un profumo per la mamma.`,
+        tokens: [
+          { text: `Un`, type: `nasal`, detail: `UN = suono nasale` },
+          { text: `bonbon`, type: `nasal`, detail: `Doppia ON nasale → «bonbòn»` },
+          { text: `et`, type: `silent`, detail: `T finale muta (DePoSiTo) → «é»` },
+          { text: `un`, type: `nasal`, detail: `UN = suono nasale` },
+          { text: `parfum`, type: `nasal`, detail: `UM = suono nasale finale` },
+          { text: `pour`, type: `vowel`, detail: `OU = «u» → «pur»` },
+          { text: `maman.`, type: `nasal`, detail: `AN = suono nasale → «mamàn»` }
+        ]
+      },
+      {
+        full: `Qui pose une question sur la nation ?`,
+        translation: `Chi fa una domanda sulla nazione?`,
+        tokens: [
+          { text: `Qui`, type: `other`, detail: `QU = «k» (U silenziosa) → «ki»` },
+          { text: `pose`, type: `accent`, detail: `E finale senza accento = muta → «poz»` },
+          { text: `une`, type: `vowel`, detail: `U stretta + E finale muta → «ün»` },
+          { text: `question`, type: `other`, detail: `QU = «k» + suono nasale finale → «kestiòn»` },
+          { text: `sur`, type: `vowel`, detail: `U = «u» stretta → «sür»` },
+          { text: `la`, type: `accent`, detail: `Lettura diretta → «la»` },
+          { text: `nation ?`, type: `other`, detail: `-TION = «-sion» → «nasiòn»` }
+        ]
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        prompt: `Come si pronuncia la coppia OI nella parola «bonsoir»?`,
+        word: `bonsoir`,
+        options: [`oa`, `ua`, `oi`, `eu`],
+        correct: 1,
+        explanation: `Secondo il Tableau, OI si legge «ua»: quindi «bonsoir» suona «bonsuàr».`
+      },
+      {
+        prompt: `Quale lettera alla fine di «intéressant» resta muta per la regola DePoSiTo + X, Z?`,
+        word: `intéressant`,
+        options: [`La «n»`, `La «t»`, `La «s» centrale`, `Nessuna`],
+        correct: 1,
+        explanation: `DePoSiTo sta per D-P-S-T: la «t» finale non si pronuncia.`
+      },
+      {
+        prompt: `L'accento circonflesso Ê in «fête» e «fenêtre» segnala spesso la caduta storica di quale lettera?`,
+        word: `fenêtre`,
+        options: [`La lettera R`, `La lettera T`, `La lettera S`, `La lettera L`],
+        correct: 2,
+        explanation: `Esatto! Da «feste» e «fenestre» la S è caduta lasciando il segnetto ^ sulla E aperta.`
+      },
+      {
+        prompt: `Come suona la lettera C iniziale in «curiosité»?`,
+        word: `curiosité`,
+        options: [`Dolce come «s»`, `Dura come «k»`, `Come «sc»`, `Muta`],
+        correct: 1,
+        explanation: `C seguita da una vocale dura (a, o, u) suona «k»: «kürio-zité».`
+      },
+      {
+        prompt: `Come si legge il gruppo finale -TION in «nation»?`,
+        word: `nation`,
+        options: [`-tion`, `-sion`, `-kion`, `-scòn`],
+        correct: 1,
+        explanation: `La regola del Tableau è netta: -TION diventa «-sion» («nasiòn»).`
+      },
+      {
+        prompt: `Quale coppia di vocali si legge sempre «o chiusa», come in «eau» e «beau»?`,
+        word: `beau`,
+        options: [`OU`, `EU`, `AU / EAU`, `AI`],
+        correct: 2,
+        explanation: `AU ed EAU producono una «o chiusa»: «eau» si legge semplicemente «o»!`
+      }
+    ];
+
+    // --- STATO DELL'APPLICAZIONE ---
+    let appState = {
+      audioEnabled: true,
+      activeZone: `vocali`,
+      exploredZones: [`vocali`],
+      activeNasal: `in`,
+      activeAccent: `acuto`,
+      morphHistorical: false,
+      analyzedWord: `intéressant`,
+      altriFilter: `tutti`,
+      xrayOn: true,
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: false
+    };
+
+    // --- AUDIO ENGINE (SpeechSynthesis + Web Audio chime) ---
+    let audioCtx = null;
+
+    function playPopTone(freq) {
+      if (!appState.audioEnabled) return;
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === `suspended`) audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = `sine`;
+        osc.frequency.setValueAtTime(freq || 540, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime((freq || 540) * 1.25, audioCtx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.13);
+      } catch (e) {
+        // Ignora silenziosamente se Web Audio non è consentito
+      }
+    }
+
+    function speakFrench(text, triggerBtn) {
+      playPopTone(560);
+      if (!appState.audioEnabled) return;
+      if (triggerBtn) {
+        triggerBtn.classList.add(`is-speaking`);
+        setTimeout(() => {
+          if (triggerBtn) triggerBtn.classList.remove(`is-speaking`);
+        }, 900);
+      }
+      try {
+        if (!(`speechSynthesis` in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = `fr-FR`;
+        utter.rate = 0.85;
+        const voices = window.speechSynthesis.getVoices();
+        const frVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(`fr`));
+        if (frVoice) utter.voice = frVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Fallback silenzioso alla trascrizione visiva
+      }
+    }
+
+    function toggleAudioMode() {
+      appState.audioEnabled = !appState.audioEnabled;
+      const lbl = document.getElementById(`toggle-sound-label`);
+      if (lbl) {
+        lbl.textContent = appState.audioEnabled ? `Audio attivo (fr-FR)` : `Audio disattivato`;
+      }
+      if (appState.audioEnabled) playPopTone(640);
+      saveAppProgress();
+    }
+
+    // --- PERSISTENZA VIA NOTEBOOK APP API ---
+    async function saveAppProgress() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Ignora in anteprima statica senza host
+      }
+    }
+
+    async function loadAppProgress() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, appState, saved);
+            if (!Array.isArray(appState.exploredZones)) appState.exploredZones = [`vocali`];
+          }
+        }
+      } catch (e) {
+        // Continua con lo stato predefinito
+      }
+    }
+
+    // --- MAPPA INTERATTIVA ---
+    function updateProgressBar() {
+      const count = Math.min(5, appState.exploredZones.length);
+      const fill = document.getElementById(`journey-progress-fill`);
+      const label = document.getElementById(`journey-progress-label`);
+      const bar = document.getElementById(`journey-progressbar`);
+      if (fill) fill.style.width = `${(count / 5) * 100}%`;
+      if (label) label.textContent = `${count} / 5 zone esplorate`;
+      if (bar) bar.setAttribute(`aria-valuenow`, String(count));
+    }
+
+    function selectMapZone(zoneKey) {
+      const zone = MAP_ZONES[zoneKey];
+      if (!zone) return;
+      appState.activeZone = zoneKey;
+      if (!appState.exploredZones.includes(zoneKey)) {
+        appState.exploredZones.push(zoneKey);
+      }
+      playPopTone(580);
+
+      // Evidenzia nodo SVG
+      [`vocali`, `nasali`, `accenti`, `deposito`, `altri`].forEach((k) => {
+        const node = document.getElementById(`map-node-${k}`);
+        if (node) {
+          if (k === zoneKey) node.classList.add(`is-active`);
+          else node.classList.remove(`is-active`);
+        }
+      });
+
+      // Aggiorna ispettore
+      const badge = document.getElementById(`inspector-badge`);
+      const title = document.getElementById(`inspector-title`);
+      const desc = document.getElementById(`inspector-desc`);
+      const exWrap = document.getElementById(`inspector-examples`);
+      const rule = document.getElementById(`inspector-rule`);
+      const jump = document.getElementById(`inspector-jump`);
+      const status = document.getElementById(`inspector-status`);
+
+      if (badge) badge.textContent = zone.badge;
+      if (title) title.textContent = zone.title;
+      if (desc) desc.textContent = zone.desc;
+      if (rule) rule.textContent = zone.rule;
+      if (jump) jump.setAttribute(`href`, zone.anchor);
+      if (status) status.textContent = `Esplorata`;
+
+      if (exWrap) {
+        exWrap.innerHTML = zone.examples.map((ex) => {
+          return `<button type="button" class="audio-pill" onclick="speakFrench('${ex.word.replace(/'/g, `\\'`)}', this)">
+            <i data-lucide="volume-2" width="15" height="15" aria-hidden="true"></i>
+            <span>${ex.word}</span>
+            <span class="muted" style="font-weight:500;">(${ex.read})</span>
+          </button>`;
+        }).join(``);
+      }
+
+      updateProgressBar();
+      refreshIcons();
+      saveAppProgress();
+    }
+
+    function handleMapKey(evt, zoneKey) {
+      if (evt.key === `Enter` || evt.key === ` `) {
+        evt.preventDefault();
+        selectMapZone(zoneKey);
+      }
+    }
+
+    // --- RENDER SEZIONE 1: VOCALI ---
+    function renderVocali() {
+      const grid = document.getElementById(`vocali-grid`);
+      if (!grid) return;
+      grid.innerHTML = VOCALI_RULES.map((item, idx) => {
+        const buttons = item.words.map((w) => {
+          const safeWord = w.replace(/'/g, `\\'`);
+          return `<button type="button" class="audio-pill" onclick="speakFrench('${safeWord}', this)">
+            <i data-lucide="volume-2" width="15" height="15" aria-hidden="true"></i>
+            <span>${w}</span>
+          </button>`;
+        }).join(``);
+        return `
+          <div class="card-wrapper reveal-item">
+            <article class="card">
+              <div class="rule-head">
+                <span class="rule-token ${item.colorClass}">${item.token}</span>
+                <span class="sound-eq">${item.eq}</span>
+              </div>
+              <div class="word-chips">${buttons}</div>
+              <div class="phonetic-reveal">
+                <span class="stat-label">Come si legge</span>
+                <span class="phonetic-word-highlight">${item.breakdown}</span>
+              </div>
+              <p class="articulation-tip">${item.tip}</p>
+            </article>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    // --- RENDER SEZIONE 2: NASALI ---
+    function selectNasal(id) {
+      const found = NASALI_RULES.find((n) => n.id === id);
+      if (!found) return;
+      appState.activeNasal = id;
+      playPopTone(520);
+
+      const selector = document.getElementById(`nasal-selector`);
+      if (selector) {
+        selector.querySelectorAll(`.chip-toggle`).forEach((btn) => {
+          btn.classList.toggle(`is-active`, btn.dataset.nasal === id);
+        });
+      }
+
+      const svgTok = document.getElementById(`nasal-svg-token`);
+      const boxTitle = document.getElementById(`nasal-box-title`);
+      const boxTip = document.getElementById(`nasal-box-tip`);
+      if (svgTok) svgTok.textContent = found.token;
+      if (boxTitle) boxTitle.textContent = `${found.token} ${found.eq}`;
+      if (boxTip) boxTip.textContent = found.tip;
+      saveAppProgress();
+    }
+
+    function renderNasali() {
+      const selector = document.getElementById(`nasal-selector`);
+      const grid = document.getElementById(`nasali-grid`);
+      if (selector) {
+        selector.innerHTML = NASALI_RULES.map((n) => {
+          const active = n.id === appState.activeNasal ? `is-active` : ``;
+          return `<button type="button" class="chip-toggle ${active}" data-nasal="${n.id}" onclick="selectNasal('${n.id}')">${n.token}</button>`;
+        }).join(``);
+      }
+
+      if (grid) {
+        grid.innerHTML = NASALI_RULES.map((n) => {
+          const buttons = n.words.map((w) => {
+            return `<button type="button" class="audio-pill" onclick="speakFrench('${w}', this)">
+              <i data-lucide="volume-2" width="15" height="15" aria-hidden="true"></i>
+              <span>${w}</span>
+            </button>`;
+          }).join(``);
+          return `
+            <div class="card-wrapper reveal-item">
+              <article class="card">
+                <div class="rule-head">
+                  <span class="rule-token rule-token--grape">${n.token}</span>
+                  <span class="sound-eq">${n.eq}</span>
+                </div>
+                <div class="word-chips">${buttons}</div>
+                <div class="phonetic-reveal">
+                  <span class="stat-label">Scomposizione</span>
+                  <span class="phonetic-word-highlight">${n.breakdown}</span>
+                </div>
+                <p class="articulation-tip">${n.tip}</p>
+              </article>
+            </div>
+          `;
+        }).join(``);
+      }
+      selectNasal(appState.activeNasal);
+    }
+
+    // --- SEZIONE 3: ACCENTI SULLA E ---
+    function selectAccentE(key, btnEl) {
+      const data = ACCENTI_DATA[key];
+      if (!data) return;
+      appState.activeAccent = key;
+      playPopTone(600);
+
+      document.querySelectorAll(`.segmented-track .seg-btn`).forEach((b) => {
+        b.classList.remove(`is-active`);
+        b.setAttribute(`aria-selected`, `false`);
+      });
+      if (btnEl) {
+        btnEl.classList.add(`is-active`);
+        btnEl.setAttribute(`aria-selected`, `true`);
+      }
+
+      const big = document.getElementById(`accent-big-letter`);
+      const tag = document.getElementById(`accent-sound-tag`);
+      const title = document.getElementById(`accent-title`);
+      const desc = document.getElementById(`accent-desc`);
+      const ex = document.getElementById(`accent-examples`);
+      const tm = document.getElementById(`accent-time-machine`);
+
+      if (big) big.textContent = data.letter;
+      if (tag) tag.textContent = data.tag;
+      if (title) title.textContent = data.title;
+      if (desc) desc.textContent = data.desc;
+      if (ex) {
+        ex.innerHTML = data.examples.map((item) => {
+          return `<button type="button" class="audio-pill" onclick="speakFrench('${item.word}', this)">
+            <i data-lucide="volume-2" width="15" height="15" aria-hidden="true"></i>
+            <span>${item.word}</span>
+            <span class="muted" style="font-weight:500;">(${item.read})</span>
+          </button>`;
+        }).join(``);
+      }
+      if (tm) {
+        tm.style.display = data.showMorph ? `flex` : `none`;
+      }
+      refreshIcons();
+      saveAppProgress();
+    }
+
+    function toggleSMorph() {
+      appState.morphHistorical = !appState.morphHistorical;
+      playPopTone(660);
+      const disp = document.getElementById(`morph-display`);
+      const lbl = document.getElementById(`morph-btn-label`);
+      if (disp) {
+        disp.innerHTML = appState.morphHistorical
+          ? `Antico: fe<span class="morph-drop">s</span>te · fene<span class="morph-drop">s</span>tre (con S pronunciata)`
+          : `Oggi: f<span class="morph-drop">ê</span>te · fen<span class="morph-drop">ê</span>tre (la S cade e lascia ^)`;
+      }
+      if (lbl) {
+        lbl.textContent = appState.morphHistorical ? `Torna al francese moderno` : `Mostra origine storica`;
+      }
+      saveAppProgress();
+    }
+
+    // --- SEZIONE 4: ANALIZZATORE DEPOSITO + X, Z ---
+    function renderDepositoAnalysis(rawWord) {
+      const cleaned = (rawWord || ``).trim();
+      const stage = document.getElementById(`deposito-letter-stage`);
+      const exp = document.getElementById(`deposito-explanation`);
+      if (!stage || !exp) return;
+
+      if (!cleaned) {
+        stage.innerHTML = `<span class="muted">Scrivi una parola francese nel campo qui sopra per analizzarne il finale.</span>`;
+        exp.textContent = `Inserisci una parola o scegli un esempio per verificare la regola DePoSiTo + X, Z.`;
+        return;
+      }
+
+      appState.analyzedWord = cleaned;
+      const lower = cleaned.toLowerCase();
+      const chars = Array.from(cleaned);
+      const silentSet = new Set([`d`, `p`, `s`, `t`, `x`, `z`]);
+      const lastChar = chars[chars.length - 1].toLowerCase();
+      const isDepositoEnd = silentSet.has(lastChar);
+      const isSilentE = lastChar === `e`;
+
+      stage.innerHTML = chars.map((ch, i) => {
+        const isLast = i === chars.length - 1;
+        const lch = ch.toLowerCase();
+        if (isLast && silentSet.has(lch)) {
+          return `<div class="char-tile char-tile--silent">${ch}<span class="char-tile-tag">muta</span></div>`;
+        }
+        if (isLast && lch === `e`) {
+          return `<div class="char-tile char-tile--silent">${ch}<span class="char-tile-tag">e muta</span></div>`;
+        }
+        const prev = i > 0 ? chars[i - 1].toLowerCase() : ``;
+        const next = i < chars.length - 1 ? chars[i + 1].toLowerCase() : ``;
+        if (
+          (lch === `o` && next === `i`) || (lch === `i` && prev === `o`) ||
+          (lch === `o` && next === `u`) || (lch === `u` && prev === `o`) ||
+          (lch === `a` && next === `i`) || (lch === `i` && prev === `a`) ||
+          (lch === `e` && next === `u`) || (lch === `u` && prev === `e`) ||
+          (lch === `ç`)
+        ) {
+          return `<div class="char-tile char-tile--special">${ch}<span class="char-tile-tag">regola</span></div>`;
+        }
+        return `<div class="char-tile">${ch}<span class="char-tile-tag">suona</span></div>`;
+      }).join(``);
+
+      const preset = DEPOSITO_PRESETS[lower];
+      if (preset) {
+        exp.textContent = `Lettura «${preset.read}» — ${preset.note}`;
+      } else if (isDepositoEnd) {
+        exp.textContent = `La lettera finale «${lastChar.toUpperCase()}» appartiene al gruppo DePoSiTo + X, Z (D, P, S, T, X, Z): di regola non si pronuncia.`;
+      } else if (isSilentE) {
+        exp.textContent = `La «e» finale non accentata è muta: la lettura si ferma sulla consonante che la precede.`;
+      } else {
+        exp.textContent = `La lettera finale «${lastChar.toUpperCase()}» non fa parte di DePoSiTo + X, Z: normalmente contribuisce al suono finale (salvo gruppi nasali come N/M).`;
+      }
+    }
+
+    function analyzeWord(word, btnEl) {
+      playPopTone(540);
+      const input = document.getElementById(`custom-word-input`);
+      if (input) input.value = word;
+      document.querySelectorAll(`#regola-deposito .chip-toggle`).forEach((b) => b.classList.remove(`is-active`));
+      if (btnEl) btnEl.classList.add(`is-active`);
+      renderDepositoAnalysis(word);
+      speakFrench(word, null);
+      saveAppProgress();
+    }
+
+    function analyzeCustomWord(val) {
+      document.querySelectorAll(`#regola-deposito .chip-toggle`).forEach((b) => b.classList.remove(`is-active`));
+      renderDepositoAnalysis(val);
+    }
+
+    function speakAnalyzedWord() {
+      const input = document.getElementById(`custom-word-input`);
+      const word = input ? input.value.trim() : appState.analyzedWord;
+      if (word) speakFrench(word, null);
+    }
+
+    // --- SEZIONE 5: ALTRI SUONI ---
+    function filterAltriSuoni(cat, btnEl) {
+      appState.altriFilter = cat;
+      playPopTone(560);
+      if (btnEl) {
+        const parent = btnEl.parentElement;
+        if (parent) parent.querySelectorAll(`.chip-toggle`).forEach((b) => b.classList.remove(`is-active`));
+        btnEl.classList.add(`is-active`);
+      }
+      renderAltriSuoni();
+      saveAppProgress();
+    }
+
+    function renderAltriSuoni() {
+      const grid = document.getElementById(`altri-suoni-grid`);
+      if (!grid) return;
+      const list = appState.altriFilter === `tutti`
+        ? ALTRI_SUONI
+        : ALTRI_SUONI.filter((item) => item.cat === appState.altriFilter);
+
+      grid.innerHTML = list.map((item) => {
+        const chips = item.words.map((w) => {
+          const safe = w.replace(/'/g, `\\'`);
+          return `<button type="button" class="audio-pill" onclick="speakFrench('${safe}', this)">
+            <i data-lucide="volume-2" width="15" height="15" aria-hidden="true"></i>
+            <span>${w}</span>
+          </button>`;
+        }).join(``);
+        return `
+          <div class="card-wrapper">
+            <article class="card">
+              <div class="rule-head">
+                <span class="rule-token rule-token--sky">${item.token}</span>
+                <span class="sound-eq">${item.eq}</span>
+              </div>
+              <div class="word-chips">${chips}</div>
+              <div class="phonetic-reveal">
+                <span class="stat-label">Esempio scomposto</span>
+                <span class="phonetic-word-highlight">${item.breakdown}</span>
+              </div>
+              <p class="articulation-tip">${item.tip}</p>
+            </article>
+          </div>
+        `;
+      }).join(``);
+      refreshIcons();
+    }
+
+    // --- SEZIONE 6: FRASI PRATICHE & QUIZ ---
+    function renderPhrases() {
+      const grid = document.getElementById(`phrases-grid`);
+      if (!grid) return;
+      grid.innerHTML = PRACTICAL_PHRASES.map((phrase, pIdx) => {
+        const safeFull = phrase.full.replace(/'/g, `\\'`);
+        const tokenBtns = phrase.tokens.map((tok, tIdx) => {
+          return `<button type="button" class="xray-word xray-word--${tok.type}" onclick="inspectPhraseWord(${pIdx}, ${tIdx})">${tok.text}</button>`;
+        }).join(``);
+        return `
+          <article class="phrase-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap: var(--space-sm); flex-wrap:wrap;">
+              <span class="stat-label">Frase pratica ${pIdx + 1}</span>
+              <button type="button" class="audio-pill" onclick="speakFrench('${safeFull}', this)">
+                <i data-lucide="volume-2" width="15" height="15" aria-hidden="true"></i>
+                Ascolta tutta
+              </button>
+            </div>
+            <div class="phrase-tokens">${tokenBtns}</div>
+            <p class="articulation-tip">${phrase.translation}</p>
+          </article>
+        `;
+      }).join(``);
+      grid.classList.toggle(`xray-on`, appState.xrayOn);
+      refreshIcons();
+    }
+
+    function toggleXrayMode() {
+      appState.xrayOn = !appState.xrayOn;
+      playPopTone(580);
+      const grid = document.getElementById(`phrases-grid`);
+      const lbl = document.getElementById(`xray-toggle-label`);
+      if (grid) grid.classList.toggle(`xray-on`, appState.xrayOn);
+      if (lbl) lbl.textContent = appState.xrayOn ? `Raggi-X fonetici: attivi` : `Raggi-X fonetici: spenti`;
+      saveAppProgress();
+    }
+
+    function inspectPhraseWord(pIdx, tIdx) {
+      const phrase = PRACTICAL_PHRASES[pIdx];
+      if (!phrase || !phrase.tokens[tIdx]) return;
+      const tok = phrase.tokens[tIdx];
+      const cleanWord = tok.text.replace(/[.,?!]/g, ``);
+      speakFrench(cleanWord, null);
+      const box = document.getElementById(`phrase-inspector`);
+      if (box) {
+        box.textContent = `${cleanWord} → ${tok.detail}`;
+      }
+    }
+
+    // --- QUIZ ---
+    function renderQuiz() {
+      const body = document.getElementById(`quiz-body`);
+      const scoreBadge = document.getElementById(`quiz-score-badge`);
+      if (scoreBadge) scoreBadge.textContent = `Punteggio: ${appState.quizScore} / ${QUIZ_QUESTIONS.length}`;
+      if (!body) return;
+
+      if (appState.quizIndex >= QUIZ_QUESTIONS.length) {
+        const msg = appState.quizScore >= 5
+          ? `Ottimo orecchio! Padroneggi tutte le regole chiave del Tableau de Prononciation.`
+          : `Buon allenamento! Puoi ripassare le isole sulla mappa e riprovare la sfida.`;
+        body.innerHTML = `
+          <div class="feedback-banner feedback-banner--ok">
+            <i data-lucide="award" width="20" height="20" aria-hidden="true"></i>
+            <span>Sfida completata con ${appState.quizScore} punti su ${QUIZ_QUESTIONS.length}. ${msg}</span>
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="restartQuizDirect()">Gioca di nuovo</button>
+          </div>
+        `;
+        refreshIcons();
+        return;
+      }
+
+      const q = QUIZ_QUESTIONS[appState.quizIndex];
+      const safeWord = q.word.replace(/'/g, `\\'`);
+      const optionsHtml = q.options.map((opt, idx) => {
+        return `<button type="button" class="quiz-opt" onclick="answerQuiz(${idx}, this)">${opt}</button>`;
+      }).join(``);
+
+      body.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+          <span class="stat-label">Domanda ${appState.quizIndex + 1} di ${QUIZ_QUESTIONS.length}</span>
+          <button type="button" class="audio-pill" onclick="speakFrench('${safeWord}', this)">
+            <i data-lucide="volume-2" width="15" height="15" aria-hidden="true"></i>
+            Ascolta «${q.word}»
+          </button>
+        </div>
+        <h3>${q.prompt}</h3>
+        <div class="quiz-options" id="quiz-options-grid">${optionsHtml}</div>
+        <div id="quiz-feedback-area"></div>
+      `;
+      appState.quizAnswered = false;
+      refreshIcons();
+    }
+
+    function answerQuiz(chosenIdx, btnEl) {
+      if (appState.quizAnswered) return;
+      appState.quizAnswered = true;
+      const q = QUIZ_QUESTIONS[appState.quizIndex];
+      const isRight = chosenIdx === q.correct;
+      if (isRight) {
+        appState.quizScore += 1;
+        playPopTone(720);
+      } else {
+        playPopTone(340);
+      }
+
+      const opts = document.querySelectorAll(`#quiz-options-grid .quiz-opt`);
+      opts.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.correct) b.classList.add(`is-correct`);
+        else if (i === chosenIdx && !isRight) b.classList.add(`is-wrong`);
+      });
+
+      const scoreBadge = document.getElementById(`quiz-score-badge`);
+      if (scoreBadge) scoreBadge.textContent = `Punteggio: ${appState.quizScore} / ${QUIZ_QUESTIONS.length}`;
+
+      const fb = document.getElementById(`quiz-feedback-area`);
+      if (fb) {
+        const cls = isRight ? `feedback-banner--ok` : `feedback-banner--warn`;
+        const lead = isRight ? `Esatto!` : `Quasi!`;
+        const nextLabel = appState.quizIndex + 1 < QUIZ_QUESTIONS.length ? `Prossima domanda` : `Vedi risultato`;
+        fb.innerHTML = `
+          <div class="feedback-banner ${cls}" style="justify-content:space-between; flex-wrap:wrap;">
+            <span><strong>${lead}</strong> ${q.explanation}</span>
+            <button type="button" class="btn btn-primary btn-sm" onclick="nextQuizQuestion()">${nextLabel}</button>
+          </div>
+        `;
+      }
+      saveAppProgress();
+    }
+
+    function nextQuizQuestion() {
+      appState.quizIndex += 1;
+      renderQuiz();
+      saveAppProgress();
+    }
+
+    function restartQuizDirect() {
+      appState.quizIndex = 0;
+      appState.quizScore = 0;
+      appState.quizAnswered = false;
+      renderQuiz();
+      saveAppProgress();
+    }
+
+    function resetQuiz(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Clicca ancora per azzerare`;
+        setTimeout(() => {
+          if (btn) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Ricomincia`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Ricomincia`;
+      restartQuizDirect();
+    }
+
+    // --- HELPER ICONE & SCROLL REVEAL ---
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function setupScrollReveal() {
+      const items = document.querySelectorAll(`.reveal-item`);
+      if (!(`IntersectionObserver` in window)) {
+        items.forEach((el) => el.classList.add(`is-visible`));
+        return;
+      }
+      const obs = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`is-visible`);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      items.forEach((el) => obs.observe(el));
+    }
+
+    // --- AVVIO ---
+    async function initApp() {
+      await loadAppProgress();
+
+      const soundLbl = document.getElementById(`toggle-sound-label`);
+      if (soundLbl) soundLbl.textContent = appState.audioEnabled ? `Audio attivo (fr-FR)` : `Audio disattivato`;
+
+      renderVocali();
+      renderNasali();
+      selectMapZone(appState.activeZone || `vocali`);
+
+      const accentTabBtns = document.querySelectorAll(`.segmented-track .seg-btn`);
+      const accentOrder = [`acuto`, `grave`, `circonflesso`, `muta`];
+      const accentIdx = Math.max(0, accentOrder.indexOf(appState.activeAccent));
+      selectAccentE(appState.activeAccent || `acuto`, accentTabBtns[accentIdx]);
+
+      const customInput = document.getElementById(`custom-word-input`);
+      if (customInput) customInput.value = appState.analyzedWord || `intéressant`;
+      renderDepositoAnalysis(appState.analyzedWord || `intéressant`);
+
+      renderAltriSuoni();
+      renderPhrases();
+
+      const xrayLbl = document.getElementById(`xray-toggle-label`);
+      if (xrayLbl) xrayLbl.textContent = appState.xrayOn ? `Raggi-X fonetici: attivi` : `Raggi-X fonetici: spenti`;
+
+      renderQuiz();
+      setupScrollReveal();
+      refreshIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
